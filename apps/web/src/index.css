@@ -2,21 +2,117 @@
 
 :root {
   color-scheme: light;
-  --bg: #f3f6f4;
-  --ink: #1a2e24;
-  --accent: #0f6b4c;
-  --muted: #5a6f64;
+  --bg: #f8fafc;
+  --ink: #1e293b;
+  --navy: #172554;
+  --accent: #0f766e;
+  --accent-hover: #115e59;
+  --accent-soft: #f0fdfa;
+  --accent-soft-border: #99f6e4;
+  --muted: #64748b;
   --surface: #ffffff;
+  --shell-border: #e2e8f0;
+  --shell-table-head: #f8fafc;
+  --shell-nav-bg: #ffffff;
+  --shell-nav-ink: #334155;
+  --shell-nav-muted: #94a3b8;
+  --shell-nav-active-bg: #f0fdfa;
+  --shell-nav-active-ink: #0f766e;
+  --success: #16a34a;
+  --success-soft: #f0fdf4;
+  --warning: #d97706;
+  --warn-soft: #fffbeb;
+  --warn-soft-border: #fde68a;
+  --warn-ink: #b45309;
+  --danger: #dc2626;
+  --danger-soft: #fef2f2;
+  --card-shadow: 0 1px 2px rgb(15 23 42 / 4%), 0 8px 24px rgb(15 23 42 / 4%);
+  --font-display: "Plus Jakarta Sans", "Segoe UI", sans-serif;
+  --font-body: "Plus Jakarta Sans", "Segoe UI", sans-serif;
+  --sidebar-width: 248px;
+  --sidebar-collapsed: 76px;
+  --topbar-height: 68px;
+  --radius-card: 16px;
 }
 
 body {
   margin: 0;
   min-height: 100vh;
-  font-family: "Segoe UI", "Helvetica Neue", sans-serif;
-  background:
-    radial-gradient(circle at top left, #d9efe4 0%, transparent 45%),
-    linear-gradient(180deg, var(--bg) 0%, #e8eee9 100%);
+  font-family: var(--font-body);
+  font-size: 14px;
+  background: var(--bg);
   color: var(--ink);
+}
+
+.app-shell {
+  background: var(--bg);
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--shell-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--card-shadow);
+}
+
+.dash-rise {
+  animation: dash-rise 220ms ease-out both;
+}
+
+@keyframes dash-rise {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes shell-slide-in {
+  from {
+    transform: translateX(-8px);
+    opacity: 0.9;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.donut {
+  --value: 0;
+  width: 8.5rem;
+  height: 8.5rem;
+  border-radius: 9999px;
+  background: conic-gradient(var(--accent) calc(var(--value) * 1%), #e2e8f0 0);
+  display: grid;
+  place-items: center;
+}
+
+.donut::before {
+  content: "";
+  width: 5.75rem;
+  height: 5.75rem;
+  border-radius: 9999px;
+  background: var(--surface);
+}
+
+.donut-label {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dash-rise,
+  .app-shell * {
+    animation: none !important;
+  }
 }
 
 @media print {

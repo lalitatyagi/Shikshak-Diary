@@ -217,4 +217,40 @@ describe("report routes", () => {
     expect(res.body).toContain("Unit quiz");
     expect(res.body).toContain("Scored 17 out of 20");
   });
+
+  it("returns one class row per student from the same statuses", async () => {
+    const res = await app.inject({
+      method: "GET",
+      url: `/classes/${classId}/report?days=30`,
+      headers: { authorization: `Bearer ${accessToken}` },
+    });
+    expect(res.statusCode).toBe(200);
+    const body = res.json() as {
+      className: string;
+      summary: { studentCount: number; homeworkPct: number | null };
+      students: Array<{
+        student: { id: string };
+        homeworkPct: number | null;
+        weeklyTestAvgMarks: number | null;
+        pendingCount: number;
+      }>;
+    };
+    expect(body.className).toBe("8-R");
+    expect(body.summary.studentCount).toBe(2);
+    const first = body.students.find((row) => row.student.id === studentId);
+    const second = body.students.find((row) => row.student.id !== studentId);
+    expect(first?.homeworkPct).toBe(0);
+    expect(first?.weeklyTestAvgMarks).toBe(17);
+    expect(second?.homeworkPct).toBeNull();
+    expect(second?.pendingCount).toBe(2);
+
+    const csv = await app.inject({
+      method: "GET",
+      url: `/classes/${classId}/report.csv?days=30`,
+      headers: { authorization: `Bearer ${accessToken}` },
+    });
+    expect(csv.statusCode).toBe(200);
+    expect(csv.body).toContain("Attendance %");
+    expect(csv.body).toContain("Report Kid");
+  });
 });

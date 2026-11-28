@@ -116,6 +116,7 @@ export {
   homeClassCardSchema,
   homeResponseSchema,
   percentOrNull,
+  summarizeHomeDashboard,
   type HomeTodayTask,
   type HomeTopDefaulter,
   type HomeClassCard,
@@ -130,6 +131,18 @@ export {
   type DefaulterGroupLine,
 } from "./whatsapp.js";
 export {
+  classReportStudentSchema,
+  classReportSummarySchema,
+  classReportSchema,
+  summarizeClassStudent,
+  buildClassReport,
+  type ClassReportStudent,
+  type ClassReportSummary,
+  type ClassReport,
+  type ClassReportTaskInput,
+  type ClassReportStudentInput,
+} from "./class-report.js";
+export {
   DEFAULT_REPORT_DAYS,
   studentReportQuerySchema,
   studentReportTaskSchema,
@@ -140,6 +153,10 @@ export {
   type StudentReportSummary,
   type StudentReport,
 } from "./report.js";
+export {
+  describeStudentProgress,
+  type StudentProgress,
+} from "./student-progress.js";
 export {
   DEFAULT_PARENT_LINK_TTL_DAYS,
   createParentLinkBodySchema,
@@ -158,8 +175,10 @@ export {
   friendlyTaskResult,
   studentReportToCsv,
   defaultersToCsv,
+  classReportToCsv,
   studentReportCsvFilename,
   defaultersCsvFilename,
+  classReportCsvFilename,
 } from "./export-csv.js";
 export {
   DEFAULT_PAGE,

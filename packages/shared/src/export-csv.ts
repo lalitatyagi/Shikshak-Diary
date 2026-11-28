@@ -1,3 +1,4 @@
+import type { ClassReport } from "./class-report.js";
 import type { DefaultersResponse } from "./defaulters.js";
 import type { StudentReport, StudentReportTask } from "./report.js";
 import type { StatusValue, TaskType } from "./enums.js";
@@ -147,4 +148,49 @@ export function studentReportCsvFilename(report: StudentReport): string {
 
 export function defaultersCsvFilename(payload: DefaultersResponse): string {
   return `defaulters-${payload.fromDate}_to_${payload.toDate}.csv`;
+}
+
+function pctCell(value: number | null): string {
+  return value == null ? "" : `${value}%`;
+}
+
+/** One row per student for the class progress table. */
+export function classReportToCsv(report: ClassReport): string {
+  const header = csvRow([
+    "Roll no.",
+    "Student name",
+    "Attendance %",
+    "Homework %",
+    "Notebook %",
+    "Test average",
+    "Pending",
+    "Misses",
+    "From",
+    "To",
+  ]);
+  const rows = report.students.map((row) =>
+    csvRow([
+      row.student.rollNumber,
+      row.student.name,
+      pctCell(row.attendancePct),
+      pctCell(row.homeworkPct),
+      pctCell(row.notebookPct),
+      row.weeklyTestAvgMarks,
+      row.pendingCount,
+      row.missCount,
+      report.fromDate,
+      report.toDate,
+    ]),
+  );
+  return [header, ...rows].join("\n") + "\n";
+}
+
+export function classReportCsvFilename(report: ClassReport): string {
+  const safeName = report.className
+    .trim()
+    .replace(/[^\w\s-]+/g, "")
+    .replace(/\s+/g, "-")
+    .slice(0, 40);
+  const label = safeName.length > 0 ? safeName : "class";
+  return `${label}-class-report-${report.fromDate}_to_${report.toDate}.csv`;
 }

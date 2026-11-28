@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  classReportCsvFilename,
+  classReportToCsv,
   csvCell,
   defaultersCsvFilename,
   defaultersToCsv,
@@ -100,6 +102,8 @@ describe("studentReportToCsv", () => {
   it("uses parent-friendly headers and labels", () => {
     const csv = studentReportToCsv({
       classId: "c1",
+      className: "8-B",
+      academicYear: "2025-26",
       days: 30,
       fromDate: "2026-09-11",
       toDate: "2026-10-10",
@@ -176,6 +180,8 @@ describe("studentReportToCsv", () => {
     expect(
       studentReportCsvFilename({
         classId: "c1",
+        className: "8-B",
+        academicYear: "2025-26",
         days: 7,
         fromDate: "2026-10-01",
         toDate: "2026-10-10",
@@ -193,6 +199,8 @@ describe("studentReportToCsv", () => {
     expect(
       studentReportCsvFilename({
         classId: "c1",
+        className: "8-B",
+        academicYear: "2025-26",
         days: 7,
         fromDate: "2026-10-01",
         toDate: "2026-10-10",
@@ -246,5 +254,55 @@ describe("defaultersToCsv", () => {
         defaulters: [],
       }),
     ).toBe("defaulters-2026-10-04_to_2026-10-10.csv");
+  });
+
+  it("writes one class-report row and leaves unmarked percents blank", () => {
+    const report = {
+      classId: "c1",
+      className: "8-B",
+      academicYear: "2025-26",
+      days: 30,
+      fromDate: "2026-11-01",
+      toDate: "2026-11-28",
+      summary: {
+        studentCount: 1,
+        attendancePct: null,
+        homeworkPct: 0,
+        notebookPct: null,
+        defaulterCount: 0,
+      },
+      students: [
+        {
+          student: {
+            id: "s1",
+            schoolId: "sch1",
+            name: "Aarav",
+            rollNumber: 1,
+            parentContact: null,
+          },
+          attendancePresent: 0,
+          attendanceMarked: 0,
+          attendancePct: null,
+          homeworkDone: 0,
+          homeworkScored: 1,
+          homeworkPending: 0,
+          homeworkPct: 0,
+          notebookChecked: 0,
+          notebookScored: 0,
+          notebookPending: 0,
+          notebookPct: null,
+          weeklyTestCount: 0,
+          weeklyTestAvgMarks: null,
+          pendingCount: 0,
+          missCount: 1,
+        },
+      ],
+    };
+    const csv = classReportToCsv(report);
+    expect(csv).toContain("Roll no.,Student name,Attendance %");
+    expect(csv).toContain("1,Aarav,,0%,,");
+    expect(classReportCsvFilename(report)).toBe(
+      "8-B-class-report-2026-11-01_to_2026-11-28.csv",
+    );
   });
 });

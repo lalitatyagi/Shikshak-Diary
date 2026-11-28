@@ -28,6 +28,8 @@ import {
 
 type RepeatPattern = "once" | "weekdays" | "daily";
 import { ApiError, apiFetch } from "../api";
+import { BackButton } from "../components/BackButton";
+import { Breadcrumbs } from "../components/Breadcrumbs";
 import { notifyOutboxChanged } from "../components/OfflineBanner";
 import { readLastVisited, writeLastVisited } from "../lastVisited";
 import {
@@ -612,11 +614,33 @@ export function TickGridPage() {
 
   return (
     <main className="mx-auto min-h-screen max-w-[100vw] px-2 py-4 sm:px-4">
+      <div className="mb-3 flex items-start justify-between gap-2 px-1">
+        <Breadcrumbs
+          className="min-w-0"
+          items={[
+            { label: "Dashboard", to: "/" },
+            { label: "My Classes", to: "/classes" },
+            { label: grid?.class.name ?? "Marking sheet" },
+          ]}
+        />
+        <div className="flex shrink-0 items-center gap-2">
+          <BackButton className="flex min-h-10 items-center rounded-md border border-[var(--shell-border)] bg-[var(--surface)] px-3 text-sm font-medium text-[var(--ink)]" />
+          <Link
+            to="/"
+            className="flex min-h-10 items-center rounded-md border border-[var(--shell-border)] bg-[var(--surface)] px-3 text-sm font-medium text-[var(--accent)]"
+          >
+            Dashboard
+          </Link>
+        </div>
+      </div>
       <header className="mb-3 flex items-center justify-between gap-2 px-1">
         <div className="min-w-0">
           <div className="flex flex-wrap gap-x-3 gap-y-1 text-sm">
-            <Link to="/" className="text-[var(--muted)] underline">
-              ← Classes
+            <Link
+              to={`/classes/${classId}/students`}
+              className="text-[var(--accent)] underline"
+            >
+              Students
             </Link>
             <Link
               to={`/classes/${classId}/defaulters`}
@@ -625,7 +649,7 @@ export function TickGridPage() {
               Defaulters
             </Link>
           </div>
-          <h1 className="truncate text-xl font-semibold text-[var(--accent)]">
+          <h1 className="truncate text-xl font-semibold text-[var(--navy)]">
             {grid?.class.name ?? "Marking sheet"}
           </h1>
         </div>

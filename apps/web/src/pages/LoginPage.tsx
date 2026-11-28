@@ -31,14 +31,14 @@ export function LoginPage() {
 
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-4 py-8">
-      <h1 className="text-3xl font-semibold tracking-tight text-[var(--accent)]">
+      <h1 className="text-3xl font-semibold tracking-tight text-[var(--navy)]">
         Classroom Tracker
       </h1>
       <p className="mt-2 text-[var(--muted)]">Sign in to mark your class.</p>
 
       <form
         onSubmit={onSubmit}
-        className="mt-8 space-y-4 rounded-xl bg-[var(--surface)] p-5 shadow-sm"
+        className="mt-8 space-y-4 rounded-2xl border border-[var(--shell-border)] bg-[var(--surface)] p-5 shadow-[var(--card-shadow)]"
       >
         <label className="block text-sm">
           <span className="text-[var(--muted)]">Email</span>

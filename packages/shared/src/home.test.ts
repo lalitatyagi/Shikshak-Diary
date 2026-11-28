@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { homeResponseSchema, percentOrNull } from "./home.js";
+import {
+  homeResponseSchema,
+  percentOrNull,
+  summarizeHomeDashboard,
+} from "./home.js";
 
 describe("percentOrNull", () => {
   it("rounds a valid ratio and returns null when empty", () => {
@@ -75,5 +79,62 @@ describe("homeResponseSchema", () => {
     });
     expect(parsed.classes[0]?.attendancePresentPct).toBeNull();
     expect(parsed.classes[0]?.homeworkDonePct).toBeNull();
+  });
+});
+
+describe("summarizeHomeDashboard", () => {
+  it("sums class, student, pending, and defaulter counts", () => {
+    const home = homeResponseSchema.parse({
+      today: "2026-10-24",
+      defaultersDays: 7,
+      classes: [
+        {
+          id: "c1",
+          schoolId: "s1",
+          name: "8-B",
+          academicYear: "2025-26",
+          studentCount: 40,
+          todayTasks: [],
+          pendingTodayCount: 5,
+          defaulterCount: 2,
+          attendancePresentPct: 90,
+          homeworkDonePct: 70,
+          topDefaulters: [],
+        },
+        {
+          id: "c2",
+          schoolId: "s1",
+          name: "9-A",
+          academicYear: "2025-26",
+          studentCount: 35,
+          todayTasks: [],
+          pendingTodayCount: 3,
+          defaulterCount: 1,
+          attendancePresentPct: null,
+          homeworkDonePct: null,
+          topDefaulters: [],
+        },
+      ],
+    });
+    expect(summarizeHomeDashboard(home)).toEqual({
+      classCount: 2,
+      studentCount: 75,
+      pendingTodayCount: 8,
+      defaulterCount: 3,
+    });
+  });
+
+  it("returns zeros when there are no classes", () => {
+    const home = homeResponseSchema.parse({
+      today: "2026-10-24",
+      defaultersDays: 7,
+      classes: [],
+    });
+    expect(summarizeHomeDashboard(home)).toEqual({
+      classCount: 0,
+      studentCount: 0,
+      pendingTodayCount: 0,
+      defaulterCount: 0,
+    });
   });
 });

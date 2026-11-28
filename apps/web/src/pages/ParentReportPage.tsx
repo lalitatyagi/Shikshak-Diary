@@ -40,7 +40,7 @@ export function ParentReportPage() {
     <main className="mx-auto min-h-screen max-w-lg px-4 py-6">
       <header className="mb-4">
         <p className="text-sm text-[var(--muted)]">Classroom Tracker</p>
-        <h1 className="mt-1 text-2xl font-semibold text-[var(--accent)]">
+        <h1 className="mt-1 text-2xl font-semibold text-[var(--navy)]">
           {query.data
             ? `#${query.data.student.rollNumber} ${query.data.student.name}`
             : "Student report"}

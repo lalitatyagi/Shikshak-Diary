@@ -57,7 +57,8 @@ Phone-width captures from the seeded demo class **8-B** (40 students).
 - **Recurring tasks** — from New task, choose Mon–Fri or every day to create up to a week of columns at once (still one Task per day)
 - **Continue where you left** — home remembers the last class (and grid filters) on this device
 - **Defaulters** — students with 2+ `NOT_DONE` / `NOT_CHECKED` in the last N Kolkata days; **Share to group** (one WhatsApp list) plus per-parent messages when `parentContact` is set
-- **Student report** — per-student summary; parent share link (hashed URL); CSV / print PDF
+- **Class report** — one row per student (attendance, homework, notebook, test average, pending) with CSV / print; each row opens that student’s report
+- **Student report** — attendance, homework, notebook, and tests from the same marks; parent share link (hashed URL); CSV / print PDF
 - **Offline marks** — PWA caches the last grid; status taps queue and sync on reconnect
 - **RBAC** — class teachers manage roster + parent links; subject teachers mark the grid
 

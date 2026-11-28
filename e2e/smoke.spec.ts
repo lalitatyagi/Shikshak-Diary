@@ -14,9 +14,9 @@ test("teacher logs in and marks a homework cell", async ({ page }) => {
   await page.getByLabel("Password").fill("Teacher123!");
   await page.getByRole("button", { name: "Sign in" }).click();
 
-  await expect(page.getByRole("heading", { name: "Your classes" })).toBeVisible(
-    { timeout: 15_000 },
-  );
+  await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible({
+    timeout: 15_000,
+  });
   await expect(page.getByText("8-B")).toBeVisible();
 
   await page.getByRole("link", { name: "Marking sheet" }).first().click();

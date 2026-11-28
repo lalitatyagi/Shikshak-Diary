@@ -60,3 +60,26 @@ export type HomeTodayTask = z.infer<typeof homeTodayTaskSchema>;
 export type HomeTopDefaulter = z.infer<typeof homeTopDefaulterSchema>;
 export type HomeClassCard = z.infer<typeof homeClassCardSchema>;
 export type HomeResponse = z.infer<typeof homeResponseSchema>;
+
+/** Aggregate /home class cards into dashboard KPI tiles (no extra API). */
+export function summarizeHomeDashboard(home: HomeResponse): {
+  classCount: number;
+  studentCount: number;
+  pendingTodayCount: number;
+  defaulterCount: number;
+} {
+  let studentCount = 0;
+  let pendingTodayCount = 0;
+  let defaulterCount = 0;
+  for (const classroom of home.classes) {
+    studentCount += classroom.studentCount;
+    pendingTodayCount += classroom.pendingTodayCount;
+    defaulterCount += classroom.defaulterCount;
+  }
+  return {
+    classCount: home.classes.length,
+    studentCount,
+    pendingTodayCount,
+    defaulterCount,
+  };
+}

@@ -12,6 +12,7 @@ import {
   type DefaulterRow,
 } from "@classroom-tracker/shared";
 import { apiDownload, apiFetch } from "../api";
+import { Breadcrumbs } from "../components/Breadcrumbs";
 import { writeLastVisited } from "../lastVisited";
 
 const DAY_OPTIONS = [7, 14, 30] as const;
@@ -111,20 +112,26 @@ export function DefaultersPage() {
   }
 
   return (
-    <main className="mx-auto min-h-screen max-w-lg px-4 py-6">
+    <div className="mx-auto max-w-5xl">
+      <div className="no-print">
+        <Breadcrumbs
+          items={[
+            { label: "Dashboard", to: "/" },
+            { label: "My Classes", to: "/classes" },
+            { label: "Defaulters" },
+          ]}
+        />
+      </div>
       <header className="mb-4">
-        <div className="no-print flex items-center justify-between gap-2">
-          <Link to="/" className="text-sm text-[var(--muted)] underline">
-            ← Classes
-          </Link>
+        <div className="no-print flex justify-end">
           <Link
             to={`/classes/${classId}/grid`}
-            className="text-sm text-[var(--accent)] underline"
+            className="text-sm font-medium text-[var(--accent)] underline"
           >
             Marking sheet
           </Link>
         </div>
-        <h1 className="mt-2 text-2xl font-semibold text-[var(--accent)]">
+        <h1 className="mt-2 text-[28px] font-semibold tracking-tight text-[var(--navy)]">
           Defaulters
         </h1>
         <p className="mt-1 text-sm text-[var(--muted)]">
@@ -327,6 +334,6 @@ export function DefaultersPage() {
           );
         })}
       </ul>
-    </main>
+    </div>
   );
 }

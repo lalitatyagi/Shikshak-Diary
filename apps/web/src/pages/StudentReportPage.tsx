@@ -10,6 +10,7 @@ import {
 } from "@classroom-tracker/shared";
 import { apiDownload, apiFetch } from "../api";
 import { useAuth } from "../auth";
+import { Breadcrumbs } from "../components/Breadcrumbs";
 import { StudentReportView } from "../components/StudentReportView";
 
 const DAY_OPTIONS = [7, 14, 30, 90] as const;
@@ -121,23 +122,37 @@ export function StudentReportPage() {
   const linkActive = linkQuery.data?.link?.active === true;
 
   return (
-    <main className="mx-auto min-h-screen max-w-lg px-4 py-6">
+    <div className="mx-auto max-w-5xl">
+      <div className="no-print">
+        <Breadcrumbs
+          items={[
+            { label: "Dashboard", to: "/" },
+            { label: "My Classes", to: "/classes" },
+            { label: "Students", to: `/classes/${classId}/students` },
+            {
+              label: reportQuery.data
+                ? `#${reportQuery.data.student.rollNumber} ${reportQuery.data.student.name}`
+                : "Report",
+            },
+          ]}
+        />
+      </div>
       <header className="mb-4">
-        <div className="no-print flex items-center justify-between gap-2">
+        <div className="no-print flex justify-end gap-3">
           <Link
-            to={`/classes/${classId}/students`}
-            className="text-sm text-[var(--muted)] underline"
+            to={`/classes/${classId}/report?days=${days}`}
+            className="text-sm font-medium text-[var(--accent)] underline"
           >
-            ← Students
+            Class report
           </Link>
           <Link
             to={`/classes/${classId}/grid`}
-            className="text-sm text-[var(--accent)] underline"
+            className="text-sm font-medium text-[var(--accent)] underline"
           >
             Marking sheet
           </Link>
         </div>
-        <h1 className="mt-2 text-2xl font-semibold text-[var(--accent)]">
+        <h1 className="mt-2 text-[28px] font-semibold tracking-tight text-[var(--navy)]">
           {reportQuery.data
             ? `#${reportQuery.data.student.rollNumber} ${reportQuery.data.student.name}`
             : "Student report"}
@@ -275,7 +290,12 @@ export function StudentReportPage() {
         <p className="text-red-700">Could not load report.</p>
       )}
 
-      {reportQuery.data && <StudentReportView report={reportQuery.data} />}
-    </main>
+      {reportQuery.data && (
+        <StudentReportView
+          report={reportQuery.data}
+          showParentContact={canShare}
+        />
+      )}
+    </div>
   );
 }

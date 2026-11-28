@@ -24,6 +24,8 @@ describe("studentReportSchema", () => {
   it("accepts a summary with optional average", () => {
     const parsed = studentReportSchema.parse({
       classId: "c1",
+      className: "8-B",
+      academicYear: "2025-26",
       days: 30,
       fromDate: "2026-09-11",
       toDate: "2026-10-10",

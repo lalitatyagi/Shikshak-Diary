@@ -18,6 +18,7 @@ import {
 } from "@classroom-tracker/shared";
 import { ApiError, apiFetch } from "../api";
 import { useAuth } from "../auth";
+import { Breadcrumbs } from "../components/Breadcrumbs";
 import { writeLastVisited } from "../lastVisited";
 
 const SAMPLE_CSV =
@@ -200,20 +201,30 @@ export function StudentsPage() {
   const missingCount = query.data?.missingParentContactCount ?? 0;
 
   return (
-    <main className="mx-auto min-h-screen max-w-lg px-4 py-6">
+    <div className="mx-auto max-w-5xl">
+      <Breadcrumbs
+        items={[
+          { label: "Dashboard", to: "/" },
+          { label: "My Classes", to: "/classes" },
+          { label: "Students" },
+        ]}
+      />
       <header className="mb-4">
-        <div className="flex items-center justify-between gap-2">
-          <Link to="/" className="text-sm text-[var(--muted)] underline">
-            ← Classes
+        <div className="flex justify-end gap-3">
+          <Link
+            to={`/classes/${classId}/report`}
+            className="text-sm font-medium text-[var(--accent)] underline"
+          >
+            Class report
           </Link>
           <Link
             to={`/classes/${classId}/grid`}
-            className="text-sm text-[var(--accent)] underline"
+            className="text-sm font-medium text-[var(--accent)] underline"
           >
             Marking sheet
           </Link>
         </div>
-        <h1 className="mt-2 text-2xl font-semibold text-[var(--accent)]">
+        <h1 className="mt-2 text-[28px] font-semibold tracking-tight text-[var(--navy)]">
           Students
         </h1>
         <p className="mt-1 text-sm text-[var(--muted)]">
@@ -530,6 +541,6 @@ export function StudentsPage() {
           </button>
         </div>
       )}
-    </main>
+    </div>
   );
 }

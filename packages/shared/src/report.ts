@@ -37,6 +37,8 @@ export const studentReportSummarySchema = z.object({
 
 export const studentReportSchema = z.object({
   classId: z.string().min(1),
+  className: z.string().min(1),
+  academicYear: z.string().min(1),
   days: z.number().int().positive(),
   fromDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   toDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),

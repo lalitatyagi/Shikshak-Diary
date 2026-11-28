@@ -1,10 +1,12 @@
 import {
   addKolkataCalendarDays,
+  buildClassReport,
   defaultersWindow,
   kolkataCalendarDateToInstant,
   studentReportSchema,
   studentSchema,
   toKolkataCalendarDate,
+  type ClassReport,
   type Role,
   type StudentReport,
   type StatusValue,
@@ -36,6 +38,14 @@ export async function buildStudentReport(
   });
   if (!enrollment) {
     throw new HttpError("Student is not enrolled in this class", 404);
+  }
+
+  const classroom = await prisma.class.findUnique({
+    where: { id: classId },
+    select: { name: true, academicYear: true },
+  });
+  if (!classroom) {
+    throw new HttpError("Class not found", 404);
   }
 
   const { fromDate, toDate } = defaultersWindow(days, now);
@@ -86,6 +96,8 @@ export async function buildStudentReport(
 
   return studentReportSchema.parse({
     classId,
+    className: classroom.name,
+    academicYear: classroom.academicYear,
     days,
     fromDate,
     toDate,
@@ -130,4 +142,77 @@ export async function getStudentReport(
 ): Promise<StudentReport> {
   await assertCanAccessClass(classId, userId, role);
   return buildStudentReport(classId, studentId, days, now);
+}
+
+/**
+ * One row per enrolled student for the class progress table.
+ */
+export async function getClassReport(
+  classId: string,
+  userId: string,
+  role: Role,
+  days: number,
+  now: Date = new Date(),
+): Promise<ClassReport> {
+  await assertCanAccessClass(classId, userId, role);
+
+  const classroom = await prisma.class.findUnique({ where: { id: classId } });
+  if (!classroom) {
+    throw new HttpError("Class not found", 404);
+  }
+
+  const { fromDate, toDate } = defaultersWindow(days, now);
+  const fromInstant = kolkataCalendarDateToInstant(fromDate);
+  const toExclusive = kolkataCalendarDateToInstant(
+    addKolkataCalendarDays(toDate, 1),
+  );
+
+  const enrollments = await prisma.enrollment.findMany({
+    where: { classId },
+    include: { student: true },
+    orderBy: { student: { rollNumber: "asc" } },
+  });
+
+  const statuses = await prisma.taskStatus.findMany({
+    where: {
+      studentId: { in: enrollments.map((row) => row.studentId) },
+      task: {
+        classId,
+        assignedOn: { gte: fromInstant, lt: toExclusive },
+      },
+    },
+    select: {
+      studentId: true,
+      status: true,
+      marks: true,
+      task: { select: { type: true } },
+    },
+  });
+
+  const byStudent = new Map<
+    string,
+    Array<{ type: (typeof statuses)[number]["task"]["type"]; status: StatusValue; marks: number | null }>
+  >();
+  for (const row of statuses) {
+    const list = byStudent.get(row.studentId) ?? [];
+    list.push({
+      type: row.task.type,
+      status: row.status,
+      marks: row.marks,
+    });
+    byStudent.set(row.studentId, list);
+  }
+
+  return buildClassReport({
+    classId,
+    className: classroom.name,
+    academicYear: classroom.academicYear,
+    days,
+    fromDate,
+    toDate,
+    students: enrollments.map((row) => ({
+      student: studentSchema.parse(row.student),
+      tasks: byStudent.get(row.studentId) ?? [],
+    })),
+  });
 }
