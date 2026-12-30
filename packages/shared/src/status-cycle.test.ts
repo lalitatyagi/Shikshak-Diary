@@ -35,8 +35,12 @@ describe("primaryTapStatus", () => {
 });
 
 describe("longPressStatuses", () => {
-  it("offers incomplete, absent, and pending", () => {
-    expect(longPressStatuses("DAILY_HOMEWORK")).toEqual([
+  it("offers no extra statuses for an exercise", () => {
+    expect(longPressStatuses("DAILY_HOMEWORK")).toEqual([]);
+  });
+
+  it("offers incomplete, absent, and pending for notebook checks", () => {
+    expect(longPressStatuses("NOTEBOOK_CHECK")).toEqual([
       "INCOMPLETE",
       "ABSENT",
       "PENDING",
@@ -57,14 +61,14 @@ describe("completeStatusForType", () => {
 });
 
 describe("allowedStatusesForType / nextStatus", () => {
-  it("lists the five statuses teachers can set per type", () => {
+  it("lists the statuses a teacher can set for each type", () => {
     expect(allowedStatusesForType("DAILY_HOMEWORK")).toEqual([
       "PENDING",
       "DONE",
       "NOT_DONE",
-      "INCOMPLETE",
-      "ABSENT",
     ]);
+    expect(isStatusAllowedForType("DAILY_HOMEWORK", "INCOMPLETE")).toBe(false);
+    expect(isStatusAllowedForType("DAILY_HOMEWORK", "ABSENT")).toBe(false);
     expect(allowedStatusesForType("NOTEBOOK_CHECK")).toEqual([
       "PENDING",
       "CHECKED",

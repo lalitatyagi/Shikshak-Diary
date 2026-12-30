@@ -1,0 +1,18 @@
+---
+description: Always verify app work in Playwright and share a developer report
+alwaysApply: true
+---
+
+# Playwright review is required
+
+For any new feature, existing-feature change, bug fix, or bug reproduction, review the running app with the Playwright plugin before declaring the work done.
+
+1. Read and follow `.cursor/skills/playwright-review/SKILL.md`.
+2. Use the Playwright MCP namespace `plugin-playwright-playwright`. Discover tool schemas with `GetDynamicTools` before calling them.
+3. Exercise the real user flow: login, navigate, click, type, and check related pages that share the changed state.
+4. Check phone width first (this app is mobile-first), then desktop if layout or navigation changed.
+5. Share a Playwright report with the developer in the same turn: verdict, steps, what passed, what failed, console/network issues, and what could not be verified.
+
+Do not finish with a code-only claim, a unit-test-only claim, or a single screenshot. If Playwright cannot run, say why and use the closest substitute (`npm run test:e2e` or curl), then still share the report.
+
+Skip this review only for docs, comments, or tooling that cannot change runtime behavior.

@@ -1,6 +1,5 @@
 import { Link } from "react-router-dom";
 import {
-  BookOpenCheck,
   ClipboardCheck,
   School,
   TriangleAlert,
@@ -279,22 +278,6 @@ export function DashboardPage() {
           </Panel>
         </div>
         <div className="space-y-4">
-          <Panel title="Homework progress">
-            {homeworkAvg == null ? (
-              <EmptyState
-                title="Nothing to chart"
-                body="A progress ring is shown only when scored homework exists."
-              />
-            ) : (
-              <div className="relative grid w-fit place-items-center">
-                <div className="donut" style={{ ["--value" as string]: homeworkAvg }} />
-                <div className="donut-label">
-                  <p className="text-2xl font-semibold">{homeworkAvg}%</p>
-                  <p className="text-[11px] text-[var(--muted)]">done</p>
-                </div>
-              </div>
-            )}
-          </Panel>
           <Panel title="Students requiring attention">
             {attention.length === 0 ? (
               <EmptyState
@@ -324,31 +307,7 @@ export function DashboardPage() {
               </ul>
             )}
           </Panel>
-          <Panel title="Today’s deadlines">
-            {todayTasks.length === 0 ? (
-              <EmptyState
-                title="No deadlines today"
-                body="Tasks assigned for today will list here."
-              />
-            ) : (
-              <ul className="space-y-2 text-sm">
-                {todayTasks.map(({ className, task }) => (
-                  <li key={`due-${task.id}`} className="flex justify-between gap-3">
-                    <span className="truncate">{task.title}</span>
-                    <span className="shrink-0 text-[var(--muted)]">{className}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Panel>
           {home?.today ? <MonthMini todayYmd={home.today} /> : null}
-          <Link
-            to={markHref}
-            className="flex items-center gap-2 text-sm font-medium text-[var(--accent)]"
-          >
-            <BookOpenCheck size={16} />
-            Jump to marking
-          </Link>
         </div>
       </div>
     </div>

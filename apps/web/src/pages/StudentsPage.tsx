@@ -247,11 +247,6 @@ export function StudentsPage() {
             >
               {missingOnly ? "Show all students" : "Show missing only"}
             </button>
-            {canImport && (
-              <span className="text-[var(--muted)]">
-                Tap Edit phone on a row to add one.
-              </span>
-            )}
           </div>
         </div>
       )}

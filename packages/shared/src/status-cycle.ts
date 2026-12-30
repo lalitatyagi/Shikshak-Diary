@@ -41,8 +41,14 @@ export function primaryTapStatus(
   return done;
 }
 
-/** Long-press menu options (plus reset to pending). */
+/**
+ * Extra statuses behind a long-press.
+ * Daily homework has none: a tap is only checked or not checked.
+ */
 export function longPressStatuses(type: TaskType): StatusValue[] {
+  if (type === "DAILY_HOMEWORK") {
+    return [];
+  }
   if (type === "ATTENDANCE") {
     // Present/Absent via tap; Late + Clear via long-press.
     return ["INCOMPLETE", "PENDING"];
@@ -54,12 +60,7 @@ export function isStatusAllowedForType(
   type: TaskType,
   status: StatusValue,
 ): boolean {
-  const { done, notDone } = incompletePairForType(type);
-  const allowed: StatusValue[] =
-    type === "ATTENDANCE"
-      ? ["PENDING", done, notDone, "INCOMPLETE"]
-      : ["PENDING", done, notDone, "INCOMPLETE", "ABSENT"];
-  return allowed.includes(status);
+  return allowedStatusesForType(type).includes(status);
 }
 
 /** @deprecated Prefer primaryTapStatus + explicit PUT status. */
@@ -69,6 +70,9 @@ export function nextStatus(type: TaskType, current: StatusValue): StatusValue {
 
 export function allowedStatusesForType(type: TaskType): StatusValue[] {
   const { done, notDone } = incompletePairForType(type);
+  if (type === "DAILY_HOMEWORK") {
+    return ["PENDING", "DONE", "NOT_DONE"];
+  }
   if (type === "ATTENDANCE") {
     return ["PENDING", done, notDone, "INCOMPLETE"];
   }

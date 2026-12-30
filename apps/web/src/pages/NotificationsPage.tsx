@@ -35,7 +35,7 @@ export function NotificationsPage() {
           Notifications
         </h1>
         <p className="mt-1 text-sm text-[var(--muted)]">
-          Action items derived from today’s pending marks and defaulters. There is no separate inbox yet.
+          Today’s pending marks and defaulters.
         </p>
       </header>
       {homeQuery.isPending && <Skeleton className="h-32" />}

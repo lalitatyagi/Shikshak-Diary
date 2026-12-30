@@ -28,7 +28,6 @@ import {
 
 type RepeatPattern = "once" | "weekdays" | "daily";
 import { ApiError, apiFetch } from "../api";
-import { BackButton } from "../components/BackButton";
 import { Breadcrumbs } from "../components/Breadcrumbs";
 import { notifyOutboxChanged } from "../components/OfflineBanner";
 import { readLastVisited, writeLastVisited } from "../lastVisited";
@@ -106,6 +105,11 @@ function cellLabel(
   if (task.type === "HOLIDAY_HOMEWORK") {
     const parts = cell.partsDone ?? 0;
     return `${parts}/${task.totalParts ?? "?"}`;
+  }
+  if (task.type === "DAILY_HOMEWORK") {
+    if (cell.status === "DONE") return "✓";
+    if (cell.status === "PENDING") return "—";
+    return "✗";
   }
   return statusLabel(cell.status);
 }
@@ -595,7 +599,6 @@ export function TickGridPage() {
             repeatPattern === "daily" ? "daily" : "weekdays",
           );
   const includedSet = new Set(includedDates);
-  const selectedDay = dateIsValid ? describeKolkataDay(newDueOn) : null;
 
   const createPending =
     createTaskMutation.isPending || createRecurringMutation.isPending;
@@ -623,15 +626,6 @@ export function TickGridPage() {
             { label: grid?.class.name ?? "Marking sheet" },
           ]}
         />
-        <div className="flex shrink-0 items-center gap-2">
-          <BackButton className="flex min-h-10 items-center rounded-md border border-[var(--shell-border)] bg-[var(--surface)] px-3 text-sm font-medium text-[var(--ink)]" />
-          <Link
-            to="/"
-            className="flex min-h-10 items-center rounded-md border border-[var(--shell-border)] bg-[var(--surface)] px-3 text-sm font-medium text-[var(--accent)]"
-          >
-            Dashboard
-          </Link>
-        </div>
       </div>
       <header className="mb-3 flex items-center justify-between gap-2 px-1">
         <div className="min-w-0">
@@ -732,26 +726,19 @@ export function TickGridPage() {
             </button>
           ))}
         </div>
-        <form
-          className="flex gap-2"
-          onSubmit={(event) => {
-            event.preventDefault();
-            patchFilters({ q: draftQ.trim() || undefined });
-          }}
-        >
+        <label className="block">
+          <span className="sr-only">Find student</span>
           <input
             value={draftQ}
-            onChange={(event) => setDraftQ(event.target.value)}
+            onChange={(event) => {
+              const next = event.target.value;
+              setDraftQ(next);
+              patchFilters({ q: next.trim() || undefined });
+            }}
             placeholder="Find student"
-            className="min-h-11 flex-1 rounded-lg border border-emerald-900/15 bg-[var(--surface)] px-3 text-sm"
+            className="min-h-11 w-full rounded-lg border border-emerald-900/15 bg-[var(--surface)] px-3 text-sm"
           />
-          <button
-            type="submit"
-            className="min-h-11 rounded-lg border border-[var(--accent)] px-3 text-sm font-medium text-[var(--accent)]"
-          >
-            Find
-          </button>
-        </form>
+        </label>
       </div>
 
       {showNewTask && (
@@ -779,17 +766,6 @@ export function TickGridPage() {
                   {template}
                 </button>
               ))}
-              <button
-                type="button"
-                disabled={todayHomeworkMutation.isPending}
-                onClick={() => {
-                  todayHomeworkMutation.mutate(newTitle.trim() || undefined);
-                  setShowNewTask(false);
-                }}
-                className="min-h-10 rounded-lg bg-emerald-800 px-3 text-sm font-medium text-white disabled:opacity-60"
-              >
-                Create today’s HW
-              </button>
             </div>
           </div>
           <label className="block text-sm">
@@ -869,19 +845,17 @@ export function TickGridPage() {
               onChange={(e) => setNewDueOn(e.target.value)}
               required
             />
-            <p
-              className={`mt-1 text-sm ${selectedDay ? "font-medium text-[var(--ink)]" : "text-red-700"}`}
-            >
-              {selectedDay ? selectedDay.longLabel : "Choose a valid date."}
-            </p>
+            {!dateIsValid && (
+              <p className="mt-1 text-sm text-red-700">Choose a valid date.</p>
+            )}
           </label>
           {windowDates.length > 0 && (
             <div>
-              <p className="text-sm text-[var(--muted)]">
-                {repeatPattern === "once"
-                  ? "Tap a day to choose it"
-                  : "Highlighted days will be created"}
-              </p>
+              {repeatPattern !== "once" && (
+                <p className="text-sm text-[var(--muted)]">
+                  Highlighted days will be created
+                </p>
+              )}
               <div className="mt-1 grid grid-cols-7 gap-1">
                 {windowDates.map((date) => {
                   const day = describeKolkataDay(date);
@@ -1087,6 +1061,9 @@ export function TickGridPage() {
                             aria-label={`${student.name} ${task.title}`}
                             onPointerDown={() => {
                               longPressFired.current = false;
+                              if (longPressStatuses(task.type).length === 0) {
+                                return;
+                              }
                               if (longPressTimer.current) {
                                 clearTimeout(longPressTimer.current);
                               }
@@ -1168,8 +1145,9 @@ export function TickGridPage() {
             </table>
           </div>
           <p className="mt-3 px-1 text-xs text-[var(--muted)]">
-            Tap: HW done ↔ not; attendance P ↔ A; test opens marks; holiday
-            advances parts. Long-press: incomplete / late / absent / clear.
+            Tap an exercise: checked ↔ not checked. Attendance P ↔ A; test
+            opens marks; holiday advances parts. Long-press a notebook, test,
+            or attendance cell for the extra statuses.
           </p>
         </>
       )}

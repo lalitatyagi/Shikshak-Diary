@@ -24,7 +24,7 @@ export function SettingsPage() {
         Settings
       </h1>
       <p className="mt-1 text-sm text-[var(--muted)]">
-        Signed-in profile from your account. School-wide notification settings are not available yet.
+        Signed-in profile from your account.
       </p>
       <section className="panel mt-6 space-y-3 p-5 text-sm">
         <div>

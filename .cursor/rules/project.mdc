@@ -84,6 +84,7 @@ Fees, timetable, transport, library, salary/payroll, chat/messaging, attendance-
 - Never put secrets in code. Use .env with a committed .env.example.
 - Never silently change the data model. If a step needs a schema change, explain why and create a migration.
 - If a request conflicts with this document, point it out before doing it.
+- After any new feature, existing-feature change, bug fix, or bug reproduction, review the running app with Playwright and share the report with the developer. Follow `.cursor/skills/playwright-review/SKILL.md`.
 - Suggest a Conventional Commits message at the end of each step.
 
 ## 7. README requirements

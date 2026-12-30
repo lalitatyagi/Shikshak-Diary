@@ -284,10 +284,7 @@ export function AdminSchoolsPage() {
         items={[{ label: "Dashboard", to: "/" }, { label: "School Admin" }]}
       />
       <header className="mb-4 border-b border-[var(--shell-border)] pb-4">
-        <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--muted)]">
-          Module
-        </p>
-        <h1 className="mt-1 text-[28px] font-semibold tracking-tight text-[var(--navy)]">
+        <h1 className="text-[28px] font-semibold tracking-tight text-[var(--navy)]">
           School Admin
         </h1>
         <p className="mt-1 text-sm text-[var(--muted)]">
